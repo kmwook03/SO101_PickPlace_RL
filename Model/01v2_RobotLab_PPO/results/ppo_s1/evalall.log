@@ -1,0 +1,11 @@
+phase1 13:02:38
+phase2 13:06:25
+DONE 13:09:20
+best_nominal: success 271/300 (90%)
+final_nominal: success 282/300 (94%)
+best_field: success 274/300 (91%)
+final_field: success 266/300 (89%)
+best_hard: success 125/300 (42%)
+final_hard: success 214/300 (71%)
+bench_best: 복합 시험 최종 성공 142/160 (88.8%) | 복합 시험 최종 성공 137/160 (85.6%)
+bench_final: 복합 시험 최종 성공 145/160 (90.6%) | 복합 시험 최종 성공 143/160 (89.4%)

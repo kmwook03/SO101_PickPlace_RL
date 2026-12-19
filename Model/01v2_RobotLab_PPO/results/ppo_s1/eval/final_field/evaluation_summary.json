@@ -1,0 +1,23 @@
+{
+  "episodes": 300,
+  "successes": 266,
+  "success_rate": 0.8866666666666667,
+  "reasons": {
+    "cube_dragged": 8,
+    "success": 266,
+    "timeout": 26
+  },
+  "stages": {
+    "START": 3,
+    "GRASPED": 2,
+    "LIFTED": 10,
+    "CARRIED_TO_GOAL": 19,
+    "RELEASED_IN_GOAL": 0,
+    "SUCCESS": 266
+  },
+  "mean_success_time_s": 5.144924812030076,
+  "max_surface_force_n": 230.09,
+  "mean_max_surface_force_n": 31.665,
+  "max_cube_sink_mm": 1.03,
+  "environment_version": "pick_place_01v2"
+}

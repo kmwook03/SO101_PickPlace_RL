@@ -1,0 +1,9 @@
+# Jetson(실물) 공용 .venv에 넣는 정책·드라이버 패키지. README 5-1절 참고.
+# Jetson에 이미 있는 NVIDIA torch 2.4를 그대로 쓴다: torch는 설치하지 않고 제약 파일(.venv/torch-constraint.txt)로 고정한다.
+# stable-baselines3 2.7.1은 torch 2.3 이상에서 동작하고, PC에서 2.9.2로 저장한 배포 정책을 불러온다.
+numpy==1.26.4
+gymnasium==1.2.3
+mujoco==3.11.0
+PyYAML==6.0.3
+stable-baselines3==2.7.1
+pytest

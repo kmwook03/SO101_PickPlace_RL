@@ -1,0 +1,17 @@
+{
+  "algorithm": "asymmetric PPO",
+  "seed": 1,
+  "total_timesteps": 40000000,
+  "workers": 11,
+  "n_envs": 33,
+  "learning_rate": [
+    0.0003,
+    5e-05
+  ],
+  "init": null,
+  "start_progress": 0.0,
+  "environment_version": "pick_place_01v2",
+  "actor_observation": 144,
+  "privileged_observation": 31,
+  "device": "cuda"
+}

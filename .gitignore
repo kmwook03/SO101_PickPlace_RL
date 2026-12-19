@@ -1,0 +1,44 @@
+# ── Python 환경 (README 2-1, 5-2절에서 각자 만든다) ─────────────
+.venv/
+.bootstrap/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ── 학습·평가·영상 산출물 (README 2-2, 3-2절) ───────────────────
+# 채택 정책과 학습 기록은 Model/, 결과 영상은 media/에 따로 둔다.
+Simulation/*/outputs/
+**/tensorboard/
+**/wandb/
+
+# ── YOLO (yolo_finetune.py 학습 결과, Ultralytics 라벨 캐시) ─────
+yolo/runs/
+*.cache
+
+# ── ROS 2 colcon 빌드 (README 5-3, 5-4절, Jetson에서 생긴다) ─────
+build/
+install/
+log/
+
+# ── 실물 시연: 새 세션 기록 ──────────────────────────────────────
+# field_logs/의 기존 기록은 README 4장 실물 결과의 근거라 저장소에 둔다.
+# 새 세션을 올리려면 git add -f field_logs/session_<시각> 으로 추가한다.
+field_logs/session_*
+!field_logs/session_20261218_*/
+
+# ── 편집기·OS ────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# ── 비밀 정보 ────────────────────────────────────────────────────
+.env
+*.pem
+*.key
