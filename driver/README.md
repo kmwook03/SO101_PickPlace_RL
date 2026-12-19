@@ -12,7 +12,7 @@ Feetech STS3215 서보 6개(팔 5 + 그리퍼)를 읽고 움직이는 ROS 2 패�
 
 ## Jetson에서 빌드
 
-[README 3-3-1절](../README.md)에서 공용 환경과 서보 SDK를 준비한다. 기본 ROS만 불러온 새 Bash에서 저장소의 패키지를 빌드한다.
+[README 5-2절](../README.md#5-2-공용-python-환경-처음-한-번)에서 공용 환경과 서보 SDK를 준비한다. 기본 ROS만 불러온 새 Bash에서 저장소의 패키지를 빌드한다.
 
 ```bash
 source ~/SO101_PickPlace_RL/field_setup.bash base &&

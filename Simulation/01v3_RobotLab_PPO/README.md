@@ -2,7 +2,7 @@
 
 [01v2](../01v2_RobotLab_PPO/README.md)와 같은 과제, 보상, 관측과 행동 형식, 카메라 가림 모델을 쓴다. 바뀐 것은 두 가지다. IK가 맞추는 그리퍼 접근 기울기를 35°에서 45°로 바꿔 팔이 카메라를 덜 가리게 했고, 이어 학습용 모델(`ppo_*.zip`) 없이 배포용 actor만으로 이어 학습할 수 있게 했다.
 
-**상태** · 이 폴더의 코드로 `v3_ft`를 학습했다(01v2 `ppo_s1` actor에서 20M step, 약 1.7시간). 최종 채택 정책은 [`Model/01v3_RobotLab_PPO/policies/v3_ft_policy_final.zip`](../../Model/01v3_RobotLab_PPO/policies/v3_ft_policy_final.zip)이다. 코드는 `v3_ft`를 학습한 시점 그대로이고, 실물용 드라이버 래퍼 `pick_place/arm_driver_load.py`만 더했다.
+**상태** · 이 폴더의 코드로 `v3_ft`를 학습했다(01v2 `ppo_s1` actor에서 20M step, 약 1.7시간). 최종 채택 정책은 [`Model/01v3_RobotLab_PPO/policies/v3_ft_policy_final.zip`](../../Model/01v3_RobotLab_PPO/policies/v3_ft_policy_final.zip)이다. 코드는 `v3_ft`를 학습한 시점 그대로이고, 실물용 드라이버 래퍼 `pick_place/arm_driver_load.py`와 관절 점검·영점 보정 도구 `pick_place/joint_check.py`, `pick_place/zero_calibrate.py`(RobotLab에서 가져와 01v3 controller에 맞춤)만 더했다.
 
 | 시드 0~99 | `v3_ft` best (6M) | `v3_ft` final (20M) |
 |---|---|---|

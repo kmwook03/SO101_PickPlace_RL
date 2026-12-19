@@ -9,7 +9,7 @@ so101_driver.arm_driver는 /joint_states에 position만 넣는다. 정책은 그
     python -m pick_place.arm_driver_load          # 기본 arm_driver 대신 실행 (같은 토픽, 같은 joints.yaml)
 
 effort 단위: 서보 원시값 (최대 토크의 0.1%, -1000..1000, 부호 = 부하 방향). 그리퍼 외 관절은 0.
-ros_node의 gripper_load_scale은 약 0.00335(3.35 N·m / 1000)에서 시작해 실측으로 정한다(실물_운용_가이드 4.6).
+ros_node의 gripper_load_scale은 약 0.00335(3.35 N·m / 1000)에서 시작해 실측으로 정한다(ONESHOT.md 3-2절).
 부하 읽기가 0.2 s 넘게 실패하면 effort를 비워 보낸다. 정책 노드는 이때 'no effort'로 멈춘다.
 """
 

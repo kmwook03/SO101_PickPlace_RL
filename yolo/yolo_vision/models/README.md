@@ -8,10 +8,10 @@
 | 이 폴더의 `vision_pose_best.pt`와 `.vision.json` | 상단 카메라 검출 및 큐브 자세 계산 |
 | `cube_vision/config/top_camera_calibration.yaml` (비전 작업 폴더 기준) | 해당 카메라 설치에서 측정한 픽셀을 작업판 좌표로 변환 |
 
-Jetson의 `~/RobotLab/yolo`에서 기본 모델을 확인한다.
+Jetson의 `~/SO101_PickPlace_RL/yolo`에서 기본 모델을 확인한다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 ls -lh yolo_vision/models/vision_pose_best.{pt,vision.json}
 ```
 

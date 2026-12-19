@@ -1,12 +1,25 @@
 # SO101_PickPlace_RL · SO-101 단일 큐브 Pick-and-place (비대칭 PPO)
 
+**목차**
+
+1. [폴더 구성](#1-폴더-구성) · [의존성](#1-1-의존성)
+2. [시뮬레이션에서 검증하기 (PC)](#2-시뮬레이션에서-검증하기-pc) · [설치](#2-1-설치-처음-한-번) · [시험과 평가](#2-2-시험과-평가) · [기대 결과](#2-3-기대-결과)
+3. [학습하기](#3-학습하기) · [v3_ft까지의 학습 과정](#3-1-v3_ft까지의-학습-과정) · [실행](#3-2-실행)
+4. [방법 요약](#4-방법-요약) · [실물 결과](#실물-결과-2026-12-18-v3_ft_policy_final)
+5. [실물 시연 (Jetson · field_run.sh)](#5-실물-시연-jetson--field_runsh) · [field_run.sh로 시연](#5-1-field_runsh로-시연) · [공용 Python 환경](#5-2-공용-python-환경-처음-한-번) · [비전 패키지 빌드](#5-3-비전-패키지-빌드) · [팔 드라이버 빌드](#5-4-팔-드라이버-빌드) · [카메라 보정과 관절 영점](#5-5-카메라-보정과-관절-영점-장비가-바뀌었을-때)
+6. [출처](#6-출처)
+
+함께 보는 문서: [터미널별 실물 실행 (ONESHOT.md)](ONESHOT.md) · [01v3 모델 상세](Simulation/01v3_RobotLab_PPO/README.md)
+
+---
+
 무작위 위치·방향에 놓인 25 mm 큐브를 SO-101 로봇팔로 집어, 50 mm 정사각형 목표 안에 내려놓고 2초 동안 유지한다. MuJoCo 시뮬레이션에서 비대칭 PPO(Stable-Baselines3)로 팔의 행동을 학습하고, 실물에서는 탑 카메라의 YOLO 검출을 로봇 기준 좌표로 바꿔 같은 정책에 넣는다.
 
 | 확인하려는 것 | 절 | 필요한 것 |
 |---|---|---|
 | 정책이 시뮬레이션에서 과제를 수행하는지 | [2](#2-시뮬레이션에서-검증하기-pc) | Linux 또는 WSL, Python 3.11 (GPU 불필요, 약 10분) |
 | 같은 방법으로 다시 학습되는지 | [3](#3-학습하기) | 위 환경 (+ 전체 학습은 NVIDIA GPU 권장) |
-| 실물 팔로 시연 | [5](#5-실물-시연-jetson--fieldrunsh) | Jetson + ROS 2, SO-101 팔, 탑 카메라 |
+| 실물 팔로 시연 | [5](#5-실물-시연-jetson--field_runsh) | Jetson + ROS 2, SO-101 팔, 탑 카메라 |
 
 **결과 영상** (시뮬레이션, 시드 0~9, `v3_ft_policy_final`): [기본 조건 10/10](media/sim_v3_ft_seed0-9.mp4) · [처짐 0.10 + 지연 1 step 10/10](media/sim_v3_ft_sag010_delay1_seed0-9.mp4) ([2-3절](#2-3-기대-결과))
 
@@ -15,6 +28,7 @@
 ```text
 SO101_PickPlace_RL/
 ├── README.md
+├── ONESHOT.md                    실물 시연을 터미널별로 직접 실행하는 순서 (field_run.sh를 나눠 실행)
 ├── media/                        시뮬레이션 결과 영상 (시드 0~9, 기본 / 처짐·지연)과 썸네일
 ├── Model/01v3_RobotLab_PPO/
 │   ├── policies/
@@ -29,7 +43,7 @@ SO101_PickPlace_RL/
 ├── Simulation/01v3_RobotLab_PPO/ 2단계·최종 시뮬레이션·학습·평가·실물 실행 코드 (모델 상세는 이 폴더의 README)
 │   ├── config.yaml               과제·제어·관측·판정·무작위화·학습 설정
 │   ├── models/                   MuJoCo 장면 (팔, 큐브, 작업판, STL)
-│   ├── pick_place/               env, reward, judge, perception, controller, train, evaluate, robustness, record_video, ros_node …
+│   ├── pick_place/               env, reward, judge, perception, controller, train, evaluate, robustness, record_video, ros_node, joint_check·zero_calibrate(관절 점검·영점) …
 │   ├── tests/                    pytest 63개 (01v2는 49개)
 │   ├── requirements.txt          PC용 패키지 버전
 │   └── robot_params.yaml         실물 관절 부호·영점·그리퍼 부하 배율
@@ -41,6 +55,18 @@ SO101_PickPlace_RL/
 ├── yolo/                         탑 카메라 큐브 검출(yolo_vision)·좌표 변환(cube_vision) ROS 2 패키지, 가중치, 보정 도구, 학습 데이터
 └── field_logs/                   v3_ft 실물 시험 기록, 그리고 01v3 가림 모델을 맞춘 ppo_s1 실물 기록(trial_01v2_1413)
 ```
+
+### 1-1. 의존성
+
+| 어디서 | 무엇 | 버전 정보 |
+|---|---|---|
+| PC (시뮬레이션·학습·평가) | Python 3.11 권장, torch 2.9.1, stable-baselines3 2.9.2, gymnasium 1.3.0, mujoco 3.11.0, numpy 1.26.4 … | `Simulation/01v3_RobotLab_PPO/requirements.txt` (01v2도 같음) |
+| PC · 학습 당시 환경 | WSL2 Ubuntu(glibc 2.35), Python 3.10.12, torch 2.9.1+cu126(ppo_s1)·cu128(v3_ft), v3_ft는 RTX 5070·24스레드 | 각 정책 zip 안의 `system_info.txt`. 패키지 버전은 requirements.txt와 같다 |
+| Jetson (실물 정책·드라이버) | ROS 2, colcon, cv_bridge, NVIDIA torch 2.4 · CUDA 12.2 (설치하지 않고 고정), stable-baselines3 2.7.1, gymnasium 1.2.3, mujoco 3.11.0 | `requirements-robot-jetson.txt`, torch 고정 예시 `yolo/jetson-constraints.example.txt` |
+| Jetson (서보 통신) | vassar-feetech-servo-sdk | 버전 고정 없음 (5-2절 설치 명령) |
+| Jetson (카메라 검출) | Ultralytics 8.3.253 (YOLO11 Pose), OpenCV·GStreamer | `yolo/requirements-training.txt`, [비전 설치 안내](yolo/docs/vision_training.md) |
+| ROS 2 패키지 | rclpy, sensor_msgs, std_msgs, geometry_msgs, cv_bridge, launch_ros, python3-yaml·numpy·opencv | 각 `package.xml` (`driver/so101_driver`, `yolo/yolo_vision`, `yolo/cube_vision`) |
+| 장비 | SO-101 팔 (Feetech STS3215 서보 6개), 탑 카메라, 25 mm 큐브, 작업판 | 직렬 포트·속도 제한: `driver/so101_driver/config/joints.yaml` |
 
 ## 2. 시뮬레이션에서 검증하기 (PC)
 
@@ -227,7 +253,7 @@ python -m pick_place.train --run-name v3_ft_more --init ../../Model/01v3_RobotLa
 
 ## 5. 실물 시연 (Jetson · field_run.sh)
 
-설치가 끝난 Jetson에서는 `field_run.sh` 하나로 카메라·팔 드라이버·정책·기록을 모두 켜고 회차를 진행한다(5-1). 처음 설치하거나 장비가 바뀌었으면 5-2~5-5를 먼저 한다. 팔과 카메라를 켜기 전에 비상정지 수단과 주변 공간을 확인한다.
+설치가 끝난 Jetson에서는 `field_run.sh` 하나로 카메라·팔 드라이버·정책·기록을 모두 켜고 회차를 진행한다(5-1). 처음 설치하거나 장비가 바뀌었으면 5-2~5-5를 먼저 한다. 카메라·드라이버·정책을 터미널별로 따로 켜서 점검하려면 [ONESHOT.md](ONESHOT.md)를 따른다. 팔과 카메라를 켜기 전에 비상정지 수단과 주변 공간을 확인한다.
 
 ### 5-1. field_run.sh로 시연
 
@@ -262,7 +288,7 @@ python -m pip install -c .venv/torch-constraint.txt -r requirements-robot-jetson
 (python -c 'import vassar_feetech_servo_sdk' || python -m pip install vassar-feetech-servo-sdk)
 ```
 
-torchvision·Ultralytics가 없으면 [비전 설치 안내 1.1절](yolo/docs/vision_training.md)대로 설치한다(문서의 `~/RobotLab`은 이 폴더로 읽는다). 확인:
+torchvision·Ultralytics가 없으면 [비전 설치 안내 1.1절](yolo/docs/vision_training.md)대로 설치한다. 확인:
 
 ```bash
 source ~/SO101_PickPlace_RL/field_setup.bash python &&
@@ -296,7 +322,13 @@ source ~/SO101_PickPlace_RL/field_setup.bash yolo && python cube_calibrate.py   
 source ~/SO101_PickPlace_RL/field_setup.bash yolo && python cube_calibrate.py --check   # 실측 위치 확인 (빨간 점 ≈ base x 0.270, y 0)
 ```
 
-관절 부호·영점과 그리퍼 부하 배율은 `Simulation/01v3_RobotLab_PPO/robot_params.yaml`에 있으며, 시연 팔에서 측정한 값이다. 다른 팔이면 이 값을 다시 맞춰야 한다.
+관절 부호·영점과 그리퍼 부하 배율은 `Simulation/01v3_RobotLab_PPO/robot_params.yaml`에 있으며, 시연 팔에서 측정한 값이다. 다른 팔이면 이 값을 다시 맞춰야 한다. 관절 부호와 그리퍼 부하는 점검 노드 `joint_check`로 확인하고, 관절 영점은 고정 jaw 끝을 작업판 칸 꼭짓점에 대는 `zero_calibrate`로 맞춘다(순서는 [ONESHOT.md 3절](ONESHOT.md)).
+
+```bash
+source ~/SO101_PickPlace_RL/field_setup.bash 01v3 && python -m pick_place.joint_check --ros-args --params-file robot_params.yaml   # 부호·부하 점검 (구독만)
+source ~/SO101_PickPlace_RL/field_setup.bash 01v3 && python -m pick_place.zero_calibrate --ros-args --params-file robot_params.yaml -p verify:=true   # 확인만
+source ~/SO101_PickPlace_RL/field_setup.bash 01v3 && python -m pick_place.zero_calibrate --ros-args --params-file robot_params.yaml -p params_file:="$PWD/robot_params.yaml"   # 보정·저장
+```
 
 ## 6. 출처
 

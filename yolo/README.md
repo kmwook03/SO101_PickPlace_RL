@@ -31,7 +31,7 @@
 - **`cube_vision/`** — 프로젝트 층. 모델·클래스 설정을 따로 갖지 않고 yolo_vision 검출 결과에 보정과 yaw만 더한다.
 
 ```text
-yolo/                          # Jetson의 ~/RobotLab/yolo
+yolo/                          # Jetson의 ~/SO101_PickPlace_RL/yolo
 ├── datasets/                  # baseline(기본), field_v2(현장), advanced(별도 기준점)
 ├── yolo_dataset_tool.py       # 촬영·라벨링·train/val 분할
 ├── yolo_finetune.py           # Jetson GPU 파인튜닝
@@ -65,10 +65,10 @@ yolo/                          # Jetson의 ~/RobotLab/yolo
 
 ## 순서
 
-[ONESHOT 1~2절](../ONESHOT.md)에서 Jetson의 `~/RobotLab/.venv`와 ROS 패키지를 준비한다. 아래 블록은 새 Bash에서 각각 실행할 수 있다. `yolo`는 보정·학습용이고 `vision`은 빌드된 ROS 패키지까지 불러온다.
+[ONESHOT 1~2절](../ONESHOT.md)에서 Jetson의 `~/SO101_PickPlace_RL/.venv`와 ROS 패키지를 준비한다. 아래 블록은 새 Bash에서 각각 실행할 수 있다. `yolo`는 보정·학습용이고 `vision`은 빌드된 ROS 패키지까지 불러온다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 ls -lh yolo_vision/models/vision_pose_best.{pt,vision.json}
 ```
 
@@ -77,7 +77,7 @@ ls -lh yolo_vision/models/vision_pose_best.{pt,vision.json}
 **기본 가중치로 실행하려면 3단계로 간다.** 시험 학습도 기존 배포 파일 두 개를 교체하므로 먼저 백업한다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 mkdir -p ../outputs &&
 backup=$(mktemp -d ../outputs/vision.XXXXXXXX) &&
 cp yolo_vision/models/vision_pose_best.{pt,vision.json} "$backup/" &&
@@ -87,21 +87,21 @@ echo "$backup"
 현재 현장 사진은 `datasets/field_v2`에 있다. 기본 데이터셋 `datasets/baseline`과 구분해 수집과 학습 모두에 경로를 명시한다. 추가로 촬영할 때만 Jetson 화면에서 다음을 실행한다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python yolo_dataset_tool.py --dataset-dir datasets/field_v2
 ```
 
 `dataset.yaml`은 해당 파일 위치를 기준으로 `images/train`과 `images/val`을 찾는다. 아래 첫 명령은 원본 사진과 라벨로 분할을 다시 만든다. 분할이 확정된 경우에는 학습 블록만 실행한다. 학습이 끝나면 배포 모델이 변경된다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python yolo_dataset_tool.py --dataset-dir datasets/field_v2 --prepare-only
 ```
 
 분할된 `field_v2`로 학습한다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python yolo_finetune.py --data datasets/field_v2/dataset.yaml --name field_pose
 ```
 
@@ -117,7 +117,7 @@ python yolo_finetune.py --data datasets/field_v2/dataset.yaml --name field_pose
 (`cube_pose.yaml`의 `board`, `calibration.points_cells`).
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python3 cube_calibrate.py
 ```
 
@@ -134,7 +134,7 @@ python3 cube_calibrate.py
 ### 4. 확인
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python3 cube_calibrate.py --check
 ```
 
@@ -144,7 +144,7 @@ python3 cube_calibrate.py --check
 - 윤곽이 큐브를 다 덮지 않거나 배경이 섞이면 `cube_pose.yaml`의 `segmentation.hsv_ranges`를 조정한다
   (OpenCV HSV: H 0~179). 다른 색 큐브를 쓰면 `target_class`와 함께 바꾼다.
 - 시뮬레이션은 위치 노이즈 2 mm, 고정 편향 1.5 mm, yaw 노이즈 약 3°, 검출 실패 5%, 지연 0.1 s를 가정한다
-  (`Simulation/01_RobotLab_SAC_Curriculum/config.yaml`의 `perception`). 실물 오차가 이보다 크면
+  (`Simulation/01v3_RobotLab_PPO/config.yaml`의 `perception`). 실물 오차가 이보다 크면
   시뮬레이션 값을 실측에 맞춰 올리고 정책을 다시 학습한다.
 
 ### 5. ROS 2
@@ -152,7 +152,7 @@ python3 cube_calibrate.py --check
 [ONESHOT 2-2절](../ONESHOT.md)에서 빌드를 마쳤으면 바로 실행한다. 터미널 A에서 아래 블록을 실행한 채로 둔다.
 
 ```bash
-source ~/RobotLab/field_setup.bash vision &&
+source ~/SO101_PickPlace_RL/field_setup.bash vision &&
 env -u DISPLAY ros2 launch cube_vision cube_vision.launch.py \
   python_executable:="$(command -v python3)" \
   config_path:="$PWD/yolo_vision/config/vision.yaml" \
@@ -164,7 +164,7 @@ env -u DISPLAY ros2 launch cube_vision cube_vision.launch.py \
 새 터미널 C에서 메시지를 확인한다.
 
 ```bash
-source ~/RobotLab/field_setup.bash vision &&
+source ~/SO101_PickPlace_RL/field_setup.bash vision &&
 timeout 5s ros2 topic echo --once /vision/cube/pose
 ```
 
@@ -185,6 +185,6 @@ launch는 yolo_vision의 `top_camera_publisher`와 `cube_pose_detector`를 띄�
 카메라·ROS·Ultralytics 없이 numpy, OpenCV, PyYAML, pytest만으로 돈다.
 
 ```bash
-source ~/RobotLab/field_setup.bash yolo &&
+source ~/SO101_PickPlace_RL/field_setup.bash yolo &&
 python3 -m pytest -q tests
 ```
