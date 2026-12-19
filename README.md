@@ -70,12 +70,12 @@ SO101_PickPlace_RL/
 
 ## 2. 시뮬레이션에서 검증하기 (PC)
 
-Ubuntu 또는 WSL의 Bash에서 실행한다. 모든 명령은 `Simulation/01v3_RobotLab_PPO`에서 실행한다.
+Ubuntu 또는 WSL의 Bash에서 실행한다. 저장소는 어느 위치에 풀어도 된다. 2·3장의 각 명령 블록은 새 터미널에서 **압축을 푼 최상위 폴더(이 README.md가 있는 곳)** 에서 시작하고, 첫 줄의 `cd`로 `Simulation/` 아래 해당 폴더(검증은 `01v3_RobotLab_PPO`)에 들어가 나머지를 실행한다. 코드와 명령 안의 경로는 모두 이 폴더 기준 상대 경로다.
 
 ### 2-1. 설치 (처음 한 번)
 
 ```bash
-cd ~/SO101_PickPlace_RL/Simulation/01v3_RobotLab_PPO
+cd Simulation/01v3_RobotLab_PPO                 # 압축을 푼 최상위 폴더에서
 python3 -m venv .bootstrap && .bootstrap/bin/python -m pip install uv       # Python 3.11이 이미 있으면 이 줄과 다음 줄 대신
 .bootstrap/bin/uv python install 3.11 && .bootstrap/bin/uv venv --python 3.11 --seed .venv   #   python3.11 -m venv .venv
 source .venv/bin/activate
@@ -86,7 +86,7 @@ python -m pip install -r requirements.txt
 ### 2-2. 시험과 평가
 
 ```bash
-cd ~/SO101_PickPlace_RL/Simulation/01v3_RobotLab_PPO && source .venv/bin/activate
+cd Simulation/01v3_RobotLab_PPO && source .venv/bin/activate   # 최상위 폴더에서. 2-1에 이어 같은 터미널이면 source만
 P=../../Model/01v3_RobotLab_PPO/policies
 
 env -u PYTHONPATH python -m pytest -q                       # 63 passed
@@ -196,7 +196,7 @@ MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.z
 
 ```bash
 # ── 1단계: 01v2 ppo_s1 (처음부터) ─────────────────────────────
-cd ~/SO101_PickPlace_RL/Simulation/01v2_RobotLab_PPO && source .venv/bin/activate
+cd Simulation/01v2_RobotLab_PPO && source .venv/bin/activate                  # 최상위 폴더에서
 env -u PYTHONPATH python -m pytest -q                                          # 49 passed
 python -m pick_place.train --run-name ppo_s1 --device cuda                     # 40M step (config 기본값), 약 12시간
 python -m pick_place.evaluate --run ppo_s1 --model final --seeds 0-299 --jobs 8
@@ -204,7 +204,7 @@ python -m pick_place.evaluate --run ppo_s1 --model final --seeds 0-299 --jobs 8
 #   → 시드 0~99 93/100, 0~299 282/300 (이 폴더에서 다시 잰 값, 학습 당시 기록과 같음)
 
 # ── 2단계: 01v3 v3_ft (1단계 actor에서 이어) ─────────────────
-cd ~/SO101_PickPlace_RL/Simulation/01v3_RobotLab_PPO && source .venv/bin/activate
+cd ../01v3_RobotLab_PPO && source .venv/bin/activate                         # 1단계에 이어서 (새 터미널이면 최상위에서 cd Simulation/01v3_RobotLab_PPO)
 INIT=../../Model/01v2_RobotLab_PPO/policies/ppo_s1_policy_final.zip    # 1단계를 새로 했다면 ../01v2_RobotLab_PPO/outputs/ppo_s1/policy_final.zip
 python -m pick_place.train --run-name v3_ft --init-actor $INIT \
     --start-progress 0.3 --steps 20000000 --learning-rate 0.0001 0.00003 --device cuda   # 약 1.7시간 (RTX 5070·24스레드)
