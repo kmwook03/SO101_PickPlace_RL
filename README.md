@@ -100,7 +100,7 @@ MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.z
 
 영상은 2-2절 `record_video` 명령으로 만든 `outputs/` 결과를 `media/`에 복사한 것이다(`outputs/`는 저장소에 올리지 않는다).
 
-## 3. 다시 학습하기
+## 3. 학습하기
 
 ### 3-1. v3_ft까지의 학습 과정
 

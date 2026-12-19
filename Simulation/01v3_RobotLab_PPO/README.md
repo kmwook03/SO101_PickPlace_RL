@@ -41,7 +41,7 @@
 | 행동 (20 Hz) | 손끝 XYZ 이동, 손목 회전, 그리퍼 개폐의 5개 값. 손끝 목표는 IK로 추종한다. 그리퍼 값이 ±0.3 안이면 직전 명령을 유지한다 |
 | actor 관측 | 실물에서 얻는 값 36개 × 최근 4주기 = 144 |
 | critic 관측 | actor 관측 + 시뮬레이션 실제 상태 31개 (학습에만 사용) |
-| 알고리즘 | PPO (Stable-Baselines3), 33개 환경, 4000만 step |
+| 알고리즘 | 비대칭 PPO (Stable-Baselines3). `v3_ft`는 01v2 actor에서 69개 환경(23 프로세스), 2000만 step. 처음부터 학습하면 config 기본값 4000만 step |
 | 실물 차이 | 서보 처짐과 처짐 보정, 명령 지연 0~2 step, 관절 영점 오차, 질량·마찰·서보 이득을 무작위로 바꾼다 |
 
 ## 보상
@@ -98,7 +98,7 @@
 ## 학습 일정
 
 - 시작 상태를 섞는다: 놓은 직후, 쥔 채 목표 위, 들고 있는 상태, 큐브 근처, 공식 준비 자세. 학습이 진행되면 공식 시작 비율을 73%까지 올린다.
-- 탐색 잡음은 표준편차 0.25에서 시작한다. 0.6에서는 쥔 큐브를 끌거나 놓은 큐브를 쳐서, 쥐기와 놓기가 오히려 손해가 되어 학습이 막혔다.
+- 처음부터 학습하면 탐색 잡음은 표준편차 0.25(`log_std_init` −1.4)에서 시작한다. `--init-actor`·`--init`으로 이어 학습하면 가져온 정책의 표준편차를 그대로 쓴다(`v3_ft`는 `ppo_s1`의 약 0.10에서 시작해 0.08로 끝났다). 0.6에서는 쥔 큐브를 끌거나 놓은 큐브를 쳐서, 쥐기와 놓기가 오히려 손해가 되어 학습이 막혔다.
 - 끌기 실패 한도(30 mm)는 학습 초기에만 4배로 두고 되돌린다. 검증과 평가는 항상 원래 판정을 쓴다.
 
 ## 실행
@@ -114,7 +114,7 @@ python -m pick_place.evaluate --policy $P/v3_ft_policy_final.zip --seeds 0-99 --
 python -m pick_place.train --run-name v3_ft \
     --init-actor ../../Model/01v2_RobotLab_PPO/policies/ppo_s1_policy_final.zip \
     --start-progress 0.3 --steps 20000000 --learning-rate 0.0001 0.00003 \
-    --device cuda                                                              # v3_ft 재현: 01v2 actor에서 학습 (약 2시간)
+    --device cuda                                                              # v3_ft 재현: 01v2 actor에서 학습 (약 1.7시간)
 python -m pick_place.train --run-name v3_ft_more --init $P/v3_ft_ppo_final.zip \
     --start-progress 0.6 --steps 10000000 --learning-rate 0.0001 0.00003 --device cuda   # v3_ft에서 이어 학습
 python -m pick_place.evaluate --run v3_ft --model final --seeds 0-99 --jobs 8  # 새로 학습한 run 평가
