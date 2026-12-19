@@ -5,7 +5,7 @@
 | 확인하려는 것 | 절 | 필요한 것 |
 |---|---|---|
 | 정책이 시뮬레이션에서 과제를 수행하는지 | [2](#2-시뮬레이션에서-검증하기-pc) | Linux 또는 WSL, Python 3.11 (GPU 불필요, 약 10분) |
-| 같은 방법으로 다시 학습되는지 | [3](#3-다시-학습하기) | 위 환경 (+ 전체 학습은 NVIDIA GPU 권장) |
+| 같은 방법으로 다시 학습되는지 | [3](#3-학습하기) | 위 환경 (+ 전체 학습은 NVIDIA GPU 권장) |
 | 실물 팔로 시연 | [5](#5-실물-시연-jetson--fieldrunsh) | Jetson + ROS 2, SO-101 팔, 탑 카메라 |
 
 **결과 영상** (시뮬레이션, 시드 0~9, `v3_ft_policy_final`): [기본 조건 10/10](media/sim_v3_ft_seed0-9.mp4) · [처짐 0.10 + 지연 1 step 10/10](media/sim_v3_ft_sag010_delay1_seed0-9.mp4) ([2-3절](#2-3-기대-결과))
@@ -29,8 +29,8 @@ SO101_PickPlace_RL/
 ├── Simulation/01v3_RobotLab_PPO/ 2단계·최종 시뮬레이션·학습·평가·실물 실행 코드 (모델 상세는 이 폴더의 README)
 │   ├── config.yaml               과제·제어·관측·판정·무작위화·학습 설정
 │   ├── models/                   MuJoCo 장면 (팔, 큐브, 작업판, STL)
-│   ├── pick_place/               env, reward, judge, perception, controller, train, evaluate, record_video, ros_node …
-│   ├── tests/                    pytest 62개 (01v2는 49개)
+│   ├── pick_place/               env, reward, judge, perception, controller, train, evaluate, robustness, record_video, ros_node …
+│   ├── tests/                    pytest 63개 (01v2는 49개)
 │   ├── requirements.txt          PC용 패키지 버전
 │   └── robot_params.yaml         실물 관절 부호·영점·그리퍼 부하 배율
 ├── field_run.sh                  ★ 실물 시연 한 번에 (카메라 → 드라이버 → 정책 → 기록 → 회차 메뉴)
@@ -63,7 +63,7 @@ python -m pip install -r requirements.txt
 cd ~/SO101_PickPlace_RL/Simulation/01v3_RobotLab_PPO && source .venv/bin/activate
 P=../../Model/01v3_RobotLab_PPO/policies
 
-env -u PYTHONPATH python -m pytest -q                       # 62 passed
+env -u PYTHONPATH python -m pytest -q                       # 63 passed
 
 # 공식 시작 조건 시드 0~99. 회차별 결과 CSV와 요약 JSON이 outputs/check/ 에 생긴다
 OMP_NUM_THREADS=1 python -m pick_place.evaluate --policy $P/v3_ft_policy_final.zip \
@@ -71,6 +71,9 @@ OMP_NUM_THREADS=1 python -m pick_place.evaluate --policy $P/v3_ft_policy_final.z
 # 실물 수준 서보 처짐(0.10 rad/N·m)과 명령 지연 1 step(50 ms)
 OMP_NUM_THREADS=1 python -m pick_place.evaluate --policy $P/v3_ft_policy_final.zip \
     --seeds 0-99 --jobs 8 --sag 0.10 --delay 1 --output-dir outputs/check_field
+# 미세 섭동 시험: 매 step 관측에 표준편차 1e-6 섭동, 시드마다 10회 (약 2분). outputs/robustness/ 에 결과
+OMP_NUM_THREADS=1 python -m pick_place.robustness --policy $P/v3_ft_policy_final.zip \
+    --seeds 0-99 --trials 10 --jobs 8
 
 # 영상 (창 없이 녹화). WSL에서 화면이 깨지면 MUJOCO_GL=egl 대신 LIBGL_ALWAYS_SOFTWARE=1 MUJOCO_GL=glfw
 MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.zip \
@@ -84,7 +87,7 @@ MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.z
 
 ### 2-3. 기대 결과
 
-2026-12-19 측정
+2026-12-19 측정, 2026-12-20 같은 PC에서 다시 재서 표의 네 값과 평균 성공 시간이 모두 같음을 확인. 측정·녹화 환경은 이 절 끝에 있다.
 
 | 시드 0~99 | `v3_ft_policy_final` | `v3_ft_policy_best` |
 |---|---|---|
@@ -99,6 +102,31 @@ MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.z
 | 성공 시간 4.70~7.10 s | 성공 시간 5.00~7.85 s, 시드 1·2·4·6은 놓는 도중 잠깐 목표 밖으로 나갔다 다시 들어옴 |
 
 영상은 2-2절 `record_video` 명령으로 만든 `outputs/` 결과를 `media/`에 복사한 것이다(`outputs/`는 저장소에 올리지 않는다).
+
+**측정·녹화 환경** (위 표의 100/100·95/100·97/100과 영상 두 개의 10/10)
+
+| 항목 | 값 |
+|---|---|
+| CPU | AMD Ryzen 5 3600 (6코어 12스레드, torch CPU 경로 AVX2) |
+| 메모리 | WSL2에 할당된 11 GiB |
+| GPU | NVIDIA GeForce GTX 1050 Ti (드라이버 566.14). torch가 CPU 빌드라 정책과 물리 계산에는 쓰지 않는다 |
+| OS | Windows + WSL2 (커널 6.18.58.1), Ubuntu 22.04.5 LTS |
+| Python·패키지 | Python 3.11.18, torch 2.9.1+cpu, mujoco 3.11.0, numpy 1.26.4, stable-baselines3 2.9.2, gymnasium 1.3.0, opencv-python 4.11.0.86 |
+| 실행 | 평가는 2-2절 명령 그대로(`OMP_NUM_THREADS=1`, `--jobs 8`), 영상은 `MUJOCO_GL=egl` |
+
+**PC에 따라 달라질 수 있는 시드**
+
+같은 PC에서는 몇 번을 돌려도 위 숫자와 영상이 그대로 나온다. 하지만 CPU·OS·라이브러리 빌드가 다르면 부동소수점 반올림이 마지막 자리에서 달라질 수 있다. 큐브를 놓는 순간이 아슬아슬한 몇몇 시드는 그 차이만으로 결과가 바뀐다. 실제로 GPU가 없는 다른 PC에서는 기본 조건 시드 8이 실패했다. GPU 유무 자체는 원인이 아니다. 정책은 항상 CPU에서 실행되고, 이 PC에서 torch 스레드 수를 1·2·4·6·12로 바꿔도 시드 8의 결과는 같았다.
+
+이 차이의 크기를 가늠하려고, 기본 조건에서 매 step 관측에 표준편차 1e-6의 가우스 섭동을 넣는 미세 섭동 시험을 했다(2026-12-20, 위 환경, 2-2절 `pick_place.robustness` 명령). 시드 0~99를 시드마다 섭동 난수(1000~1009)를 바꿔 10회씩 돌린 결과다. 섭동 난수가 고정돼 있어 같은 PC에서는 같은 숫자가 나온다.
+
+| 미세 섭동 시험 (기본 조건, 시드 0~99 × 10회) | 결과 |
+|---|---|
+| 전체 | **989/1000** |
+| 실패가 나온 시드 | 8 (6/10), 60 (7/10), 17·25·44·65 (각 9/10) |
+| 나머지 94개 시드 | 10/10 |
+
+시드 8이 실패할 때는 큐브를 목표 위로 옮기기(2.25 s)까지는 성공 회차와 같다. 그 뒤 내려놓는 도중(2.6~2.8 s) 큐브가 그리퍼 안에서 +y로 약 25 mm 미끄러져 목표 밖에 떨어진다. 이후 다시 밀어 넣다가 큐브가 더 밀려나 30 s 시간 초과로 끝난다. 4장 **알려진 한계**의 놓기 약점과 같은 현상이다. 따라서 다른 PC에서는 기본 조건 100개 중 평균 1개 안팎이 실패할 수 있다. 시드 0~9 영상에서도 시드 8이 실패해 9/10이 나와도 정상 범위다.
 
 ## 3. 학습하기
 

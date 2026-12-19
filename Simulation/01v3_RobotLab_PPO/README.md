@@ -107,9 +107,10 @@
 
 ```bash
 P=../../Model/01v3_RobotLab_PPO/policies
-env -u PYTHONPATH python -m pytest -q                                          # 시험 (62개)
+env -u PYTHONPATH python -m pytest -q                                          # 시험 (63개)
 python -m pick_place.evaluate --policy $P/v3_ft_policy_final.zip --seeds 0-99 --jobs 8               # 평가
 python -m pick_place.evaluate --policy $P/v3_ft_policy_final.zip --seeds 0-99 --jobs 8 --sag 0.10 --delay 1   # 실물 수준 처짐·지연
+python -m pick_place.robustness --policy $P/v3_ft_policy_final.zip --seeds 0-99 --trials 10 --jobs 8 # 미세 섭동 시험 (PC 간 차이 가늠, 989/1000)
 
 python -m pick_place.train --run-name v3_ft \
     --init-actor ../../Model/01v2_RobotLab_PPO/policies/ppo_s1_policy_final.zip \
