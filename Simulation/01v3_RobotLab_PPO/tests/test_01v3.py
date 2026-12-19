@@ -268,3 +268,18 @@ def test_frozen_actor_trains_only_the_critic():
     set_actor_trainable(model, True)
     model.learn(total_timesteps=32, reset_num_timesteps=False)
     assert not all(torch.equal(a, b) for a, b in zip(actor_before, actor()))
+
+
+def test_robustness_noise_is_reproducible_and_off_at_zero():
+    from pick_place.robustness import noisy_policy
+    seen = []
+    policy = lambda observation: seen.append(observation.copy()) or observation[:5]   # noqa: E731
+    observation = np.zeros(ACTOR_SIZE, dtype=np.float32)
+    assert noisy_policy(policy, 0.0, 1000) is policy               # 섭동 0이면 정책 그대로
+    for _ in range(2):                                             # 같은 섭동 시드면 같은 섭동
+        act = noisy_policy(policy, 1e-6, 1000)
+        act(observation), act(observation)
+    first, second, again_first, again_second = seen
+    assert first.dtype == np.float32 and 0 < np.abs(first).max() < 1e-5
+    assert np.array_equal(first, again_first) and np.array_equal(second, again_second)
+    assert not np.array_equal(first, second)                       # step마다 새 섭동
