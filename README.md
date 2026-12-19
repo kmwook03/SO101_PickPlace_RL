@@ -107,9 +107,13 @@ MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.z
 # 처짐·지연을 넣은 영상. 결과 CSV가 영상 폴더에 생기므로 폴더를 나눈다
 MUJOCO_GL=egl python -m pick_place.record_video --policy $P/v3_ft_policy_final.zip \
     --seeds 0-9 --sag 0.10 --delay 1 --no-preview --output outputs/video_field/v3_ft_sag010_delay1.mp4
+
+# 실시간으로 보기 (녹화·평가 결과에 영향 없음). 창에서 space 일시정지, . 한 step, n 다음 seed,
+# r 다시, c 카메라 전환, +/- 배속, q 종료. 회차가 끝나면 터미널에 결과가 찍힌다
+python -m pick_place.view --policy $P/v3_ft_policy_final.zip --seeds 0-9
 ```
 
-`--preview`를 붙이면 WSLg 창으로 실시간으로 볼 수 있다. `evaluation_episodes.csv`의 `termination_reason`은 회차가 끝난 사유(`success`, `timeout`, `cube_dragged` …)이고, `final_goal_overrun_mm`는 종료 순간 큐브가 목표 경계를 벗어난 거리다.
+녹화 명령에 `--no-preview` 대신 `--preview`를 붙이면 녹화하면서 같은 장면을 WSLg 창으로 볼 수 있다. 뷰어는 `--camera top_view`(위에서 보기), `--speed 0.5`(배속), `--size 1280x960`(창 크기)을 받는다. `evaluation_episodes.csv`의 `termination_reason`은 회차가 끝난 사유(`success`, `timeout`, `cube_dragged` …)이고, `final_goal_overrun_mm`는 종료 순간 큐브가 목표 경계를 벗어난 거리다.
 
 ### 2-3. 기대 결과
 
