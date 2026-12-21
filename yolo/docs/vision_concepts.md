@@ -2,7 +2,7 @@
 
 상단 카메라에서 받은 영상은 두 단계를 거친다. `yolo_vision`은 물체와 픽셀 좌표를 찾는다. `cube_vision`은 보정한 작업판 좌표와 색상 윤곽을 이용해 큐브 중심과 회전각을 계산한다. 01과 02 정책 모두 `/vision/cube/pose`를 구독한다.
 
-[설치·촬영·학습](vision_training.md) · [보정과 좌표 검증](../README.md) · [구현 가이드](../구현_가이드.md)
+[설치·촬영·학습](vision_training.md) · [보정과 좌표 검증](../README.md)
 
 ## 1. 컴퓨터 비전
 

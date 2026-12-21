@@ -21,7 +21,20 @@
 | 같은 방법으로 다시 학습되는지 | [3](#3-학습하기) | 위 환경 (+ 전체 학습은 NVIDIA GPU 권장) |
 | 실물 팔로 시연 | [5](#5-실물-시연-jetson--field_runsh) | Jetson + ROS 2, SO-101 팔, 탑 카메라 |
 
-**결과 영상** (시뮬레이션, 시드 0~9, `v3_ft_policy_final`): [기본 조건 10/10](media/sim_v3_ft_seed0-9.mp4) · [처짐 0.10 + 지연 1 step 10/10](media/sim_v3_ft_sag010_delay1_seed0-9.mp4) ([2-3절](#2-3-기대-결과))
+**결과 영상** (`v3_ft_policy_final`): [실물 시연](media/real_v3_ft.gif) ([4장](#실물-결과-2026-12-18-v3_ft_policy_final)) · 시뮬레이션 시드 0~9 [기본 조건 10/10](media/sim_v3_ft_seed0-9.gif) · [처짐 0.10 + 지연 1 step 10/10](media/sim_v3_ft_sag010_delay1_seed0-9.gif) ([2-3절](#2-3-기대-결과))
+
+## 기술 스택
+
+| 분야 | 기술 |
+|---|---|
+| **언어** | ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white) |
+| **강화학습** | ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white) ![Stable-Baselines3 (PPO)](https://img.shields.io/badge/Stable--Baselines3%20%28PPO%29-2E7D32?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMyAyIDhsMTAgNSAxMC01ek0yIDEyLjVsMTAgNSAxMC01TTIgMTdsMTAgNSAxMC01Ii8%2BPC9zdmc%2B&logoColor=white) ![Gymnasium](https://img.shields.io/badge/Gymnasium-0081A5?style=for-the-badge&logo=openaigym&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white) ![TensorBoard](https://img.shields.io/badge/TensorBoard-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white) |
+| **시뮬레이션** | ![MuJoCo](https://img.shields.io/badge/MuJoCo-4285F4?style=for-the-badge&logo=deepmind&logoColor=white) |
+| **비전** | ![Ultralytics YOLO11 Pose](https://img.shields.io/badge/Ultralytics%20YOLO11%20Pose-111F68?style=for-the-badge&logo=ultralytics&logoColor=white) ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white) ![GStreamer](https://img.shields.io/badge/GStreamer-C2185B?style=for-the-badge&logo=gstreamer&logoColor=white) |
+| **로봇·하드웨어** | ![ROS 2](https://img.shields.io/badge/ROS%202-22314E?style=for-the-badge&logo=ros&logoColor=white) ![NVIDIA Jetson](https://img.shields.io/badge/NVIDIA%20Jetson-76B900?style=for-the-badge&logo=nvidia&logoColor=white) ![SO-101 (Feetech STS3215)](https://img.shields.io/badge/SO--101%20%28Feetech%20STS3215%29-455A64?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAyMWgxME04IDIxdi01bC0yLTYgOS01IDMgNE0xNSAxMGwzLTEgMyAyIi8%2BPGNpcmNsZSBjeD0iNiIgY3k9IjEwIiByPSIxLjYiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjUiIHI9IjEuNiIvPjwvc3ZnPg%3D%3D&logoColor=white) |
+| **환경·테스트** | ![Ubuntu (WSL2)](https://img.shields.io/badge/Ubuntu%20%28WSL2%29-E95420?style=for-the-badge&logo=ubuntu&logoColor=white) ![CUDA](https://img.shields.io/badge/CUDA-76B900?style=for-the-badge&logo=nvidia&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white) |
+
+버전은 [1-1. 의존성](#1-1-의존성) 참고.
 
 ## 1. 폴더 구성
 
@@ -29,7 +42,7 @@
 SO101_PickPlace_RL/
 ├── README.md
 ├── ONESHOT.md                    실물 시연을 터미널별로 직접 실행하는 순서 (field_run.sh를 나눠 실행)
-├── media/                        시뮬레이션 결과 영상 (시드 0~9, 기본 / 처짐·지연)과 썸네일
+├── media/                        결과 영상(GIF)과 썸네일: 시뮬레이션 sim_* (시드 0~9, 기본 / 처짐·지연), 실물 real_*
 ├── Model/01v3_RobotLab_PPO/
 │   ├── policies/
 │   │   ├── v3_ft_policy_final.zip      채택 정책 (배포용 actor, 20M step)
@@ -124,14 +137,14 @@ python -m pick_place.view --policy $P/v3_ft_policy_final.zip --seeds 0-9
 | 기본 (공식 시작 조건) | **100/100**, 평균 성공 시간 5.5 s | 97/100 |
 | 처짐 0.10 + 지연 1 step | **95/100** | 95/100 |
 
-결과 영상 (시드 0~9, `v3_ft_policy_final`, 실시간 1배속, 그림을 누르면 영상이 열린다)
+결과 영상 (시드 0~9, `v3_ft_policy_final`, 실시간 1배속)
 
 | 기본 (공식 시작 조건) · 10/10 | 처짐 0.10 + 지연 1 step · 10/10 |
 |---|---|
-| [![기본 조건 영상](media/sim_v3_ft_seed0-9.jpg)](media/sim_v3_ft_seed0-9.mp4) | [![처짐·지연 영상](media/sim_v3_ft_sag010_delay1_seed0-9.jpg)](media/sim_v3_ft_sag010_delay1_seed0-9.mp4) |
+| ![기본 조건 영상](media/sim_v3_ft_seed0-9.gif) | ![처짐·지연 영상](media/sim_v3_ft_sag010_delay1_seed0-9.gif) |
 | 성공 시간 4.70~7.10 s | 성공 시간 5.00~7.85 s, 시드 1·2·4·6은 놓는 도중 잠깐 목표 밖으로 나갔다 다시 들어옴 |
 
-영상은 2-2절 `record_video` 명령으로 만든 `outputs/` 결과를 `media/`에 복사한 것이다(`outputs/`는 저장소에 올리지 않는다).
+시뮬레이션 영상은 2-2절 `record_video` 명령으로 만든 `outputs/` 결과(mp4)를 GIF로 바꿔 `media/`에 둔 것이다(`outputs/`는 저장소에 올리지 않는다).
 
 **측정·녹화 환경** (위 표의 100/100·95/100·97/100과 영상 두 개의 10/10)
 
@@ -252,6 +265,10 @@ python -m pick_place.train --run-name v3_ft_more --init ../../Model/01v3_RobotLa
 | `field_logs/session_20261218_22*`, `_231621` (`field_run.sh`) | 14 | 9 | 시간 초과 4, 큐브 검출 5 s 끊김으로 정지 1 |
 
 `session_20261218_223822`는 팔을 움직이지 않은 미리보기(`--dry-run`) 회차라 위 표에서 뺐다. 회차별 요약은 각 세션의 `summary.txt`, 전체 기록은 `node.log`와 `bag/`(ros2 bag)에 있다.
+
+실물 시연 영상 (`v3_ft_policy_final`, 약 9초, 실시간 1배속)
+
+![실물 시연 영상](media/real_v3_ft.gif)
 
 **알려진 한계** · 실물 실패는 모두 놓는 단계에서 났다. 시뮬레이션에서 놓는 순간 손이 아래·앞으로 움직이는 습관이 있고, 실물 큐브가 시뮬레이션보다 잘 미끄러져 경계 근처에서 밀려 나갔다. 놓기 벌점과 마찰·지연 무작위화를 바꾼 후속 학습(`v3_release`, `v3_regrasp`)은 시뮬레이션 점수는 비슷했지만 실물에서 더 나빠(2/6, 0/4) 채택하지 않았다.
 
